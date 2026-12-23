@@ -145,6 +145,35 @@ fieldset{border:0;padding:0;margin:0}legend,.l{font-weight:700;padding:0;margin-
 <section class="card"><label class="l" for="gap" style="font:600 21px/1.05 Fredoka,sans-serif">Repère du prochain biberon</label>
 <select class="f" id="gap" style="margin:8px 0"></select>
 <p class="meta">Compté depuis le dernier biberon et commun à vos deux téléphones. C’est un simple repère, à régler selon votre bébé.</p></section>
+<style>
+#steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:start;border-top:2px solid var(--line);padding:12px 0}
+#steps ul,.alert ul{list-style:none;margin:0;padding:0}
+#steps li button{width:44px;height:44px;padding:0;border-radius:50%;border:3px solid var(--ink);font:700 20px/1 system-ui;color:transparent}
+#steps li.ok button{background:var(--ink);color:var(--card)}#steps li.ok b{color:var(--soft)}
+#steps b,#steps strong{display:block}#steps strong{font:600 18px/1.25 Fredoka,sans-serif}
+#steps li p{font-size:15px}
+.src{font-size:13px;color:var(--soft);margin-top:10px}.src a{color:inherit}
+.alert summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;font:600 21px/1.1 Fredoka,sans-serif;list-style:none}
+.alert summary::-webkit-details-marker{display:none}
+.alert summary::after{content:"Ouvrir";font:700 15px Nunito,sans-serif;text-decoration:underline}.alert[open] summary::after{content:"Fermer"}
+.alert h3{font:600 18px/1.25 Fredoka,sans-serif;margin:14px 0 4px}
+.alert li{border-top:2px solid var(--line);padding:9px 0}
+.call{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.call a{display:grid;place-items:center;min-height:54px;border-radius:18px;background:var(--hot);color:var(--onhot);font-weight:700;font-size:18px;text-decoration:none}
+</style>
+<section class="card" id="stepcard" hidden><h2>Prochaines étapes</h2><p class="meta" id="age" style="margin:4px 0 12px"></p>
+<div id="steps"><ul></ul></div>
+<button type="button" class="line" id="allsteps" style="width:100%" aria-expanded="false">Voir tout le calendrier</button>
+<p class="src">Dates repères calculées depuis la naissance : votre médecin ou la PMI fixe les vraies dates. Sources : <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F35490/0?idFicheParent=F967" target="_blank" rel="noopener">examens, Service Public</a> et <a href="https://www.sante.fr/vaccination-nourrissons-et-enfants-de-la-naissance-13-ans" target="_blank" rel="noopener">vaccins, Santé.fr</a>, consultées le 23 décembre 2026.</p></section>
+<details class="card alert" id="alert" hidden><summary>Quand appeler</summary>
+<div id="young"><h3>Appelez le 15 ou le 112</h3>
+<ul><li>Elle respire mal, ou ses lèvres ou sa peau sont bleues</li><li>Elle ne se réveille pas ou ne réagit pas</li><li>Elle est toute molle</li><li>Elle convulse</li><li>Elle a de la fièvre et des taches rouges sur la peau</li></ul>
+<div class="call"><a href="tel:15">Appeler le 15</a><a href="tel:112">Appeler le 112</a></div>
+<h3>Avant 3 mois, faites-la examiner sans attendre</h3>
+<ul><li><b>Fièvre</b>, dès 38 °C, de préférence aux urgences de l’hôpital</li><li>Elle refuse de téter ou de boire</li><li>Vomissements répétés, verts ou avec du sang</li><li>Diarrhée, ou sang dans les selles</li><li>Comportement inhabituel : très endormi, agité ou pleurs que rien ne calme</li><li>Selles décolorées, très pâles</li><li>Teint encore jaune après 15 jours<span id="yellow"></span></li></ul>
+<p style="margin-top:8px;font-weight:700">Cette liste n’est pas complète. En cas de doute, appelez le 15.</p></div>
+<div id="older" hidden><p>La liste affichée ici valait avant 3 mois. Consultez maintenant les pages « Les maladies » du carnet de santé. En cas d’urgence, appelez le 15 ou le 112.</p></div>
+<p class="src">D’après le <a href="https://sante.gouv.fr/media/26203" target="_blank" rel="noopener">carnet de santé</a> et <a href="https://www.sante.fr/node/2055429" target="_blank" rel="noopener">Santé.fr</a>, consultés le 23 décembre 2026.</p></details>
 <button type="button" id="invite" style="border:2px solid;font-weight:700">Partager le lien d’invitation</button>
 </div>
 </main>
@@ -175,7 +204,7 @@ dialog form,#sum>div{display:grid;gap:14px}
 <div id="toast" role="status" hidden><span></span><button type="button" class="link">Annuler</button></div>
 
 <script src="config.js"></script>
-<script src="db.js?v=2"></script>
+<script src="db.js?v=3"></script>
 <script>
 {
 const $=i=>document.getElementById(i), MIN=6e4, H=36e5, MAX=240, W=16;
@@ -188,7 +217,7 @@ const dur=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+pad(m%60):'');
 const sum=a=>a.reduce((s,f)=>s+f.ml,0), nb=n=>n+(n>1?' biberons':' biberon');
 const WHO=['Maman','Papa','Autre'];
 
-let feeds=[], soins={}, gap=0, shown=3, carnet=null, loaded=false, touched=false, size=300, draft=null;
+let feeds=[], soins={}, gap=0, shown=1, carnet=null, loaded=false, touched=false, size=300, draft=null;
 const SOINS=[['vitd','Vitamine D','Donnée'],['probio','Probiotique','Donné']];
 const store={get:q=>{try{return localStorage.getItem('biberons-'+q)}catch{return null}},set:(q,v)=>{try{localStorage.setItem('biberons-'+q,v)}catch{}},del:q=>{try{localStorage.removeItem('biberons-'+q)}catch{}}};
 
@@ -254,7 +283,7 @@ function follow(){const now=Date.now(),a=feeds.filter(x=>key(x.at)===key(now)),b
   const g=new Map();for(const f of feeds){const q=key(f.at);g.has(q)?g.get(q).push(f):g.set(q,[f])}
   $('more').hidden=g.size<=shown&&(feeds.length<size||size>=1000);
   $('log').innerHTML=[...g.values()].slice(0,shown).map(l=>`<h3>${esc(dayName(l[0].at))}<span>${sum(l)} ml</span></h3>`+l.map(f=>`<button type="button" class="row" data-id="${esc(f.id)}"><b>${hm(f.at)}</b><b>${esc(f.ml)} ml</b><span class="meta">${esc([f.by,f.note].filter(Boolean).join(' · '))}</span><u>Modifier</u></button>`).join('')).join('')||'<p class="meta" style="margin-top:10px">Aucun biberon pour l’instant.</p>'}
-const draw=()=>{feeds.sort((a,b)=>b.at-a.at);head();follow()};
+const draw=()=>{feeds.sort((a,b)=>b.at-a.at);head();follow();steps()};
 $('more').onclick=()=>{shown+=4;follow();if(shown>=new Set(feeds.map(f=>key(f.at))).size&&feeds.length>=size&&size<1000){size=Math.min(1000,size+300);sync()}};
 $('gap').innerHTML=[[0,'Aucun repère'],[120],[150],[180],[210],[240]].map(([v,l])=>`<option value="${v}">${l||'Toutes les '+dur(v)}</option>`).join('');
 $('gap').onchange=e=>{const c=carnet,was=gap,n=+e.target.value;gap=n;head();run(c.repere(n),n?'Repère : toutes les '+dur(n):'Repère désactivé').then(ok=>{if(!ok){gap=was;$('gap').value=was;head()}})};
@@ -286,6 +315,40 @@ $('edit').onsubmit=e=>{e.preventDefault();const t=new Date($('eday').value+'T'+$
   $('dlg').close();run(c.poser(old.id,n),'Biberon modifié',()=>run(c.poser(old.id,body(old)),'Modification annulée'))};
 $('del').onclick=()=>{const old=editing,c=carnet;$('dlg').close();run(c.retirer(old.id),'Biberon supprimé',()=>run(c.poser(old.id,body(old)),'Biberon rétabli'))};
 
+/* étapes : [id, début, fin, titre, détail], en jours (j) ou en mois (m) depuis la naissance */
+const STEPS=[
+ ['ex8','j0','j8','Examen des 8 premiers jours','Avec le 1er certificat de santé. Souvent fait avant la sortie de la maternité : cochez-le si c’est le cas.'],
+ ['ex2s','j7','j13','Examen de la 2e semaine','Chez le médecin ou à la PMI, avec le carnet de santé.'],
+ ['m1','m1','','Examen du 1er mois',''],
+ ['m2','m2','','Examen et vaccins des 2 mois','Obligatoires : vaccin 6 en 1 et pneumocoque. Recommandé : rotavirus, par la bouche.'],
+ ['m3','m3','','Examen et vaccin des 3 mois','Obligatoire : méningocoque B. Rotavirus : suite selon le vaccin choisi.'],
+ ['m4','m4','','Examen et vaccins des 4 mois','Obligatoires : vaccin 6 en 1 et pneumocoque, 2e dose.'],
+ ['m5','m5','','Examen et vaccin des 5 mois','Obligatoire : méningocoque B, 2e dose.'],
+ ['m6','m6','','Vaccin des 6 mois','Obligatoire : méningocoques ACWY.'],
+ ['m8','m8','','Examen des 8 mois','Avec le 2e certificat de santé.'],
+ ['m11','m11','','Examen et vaccins des 11 mois','Rappels : vaccin 6 en 1 et pneumocoque.'],
+ ['m12','m12','','Examen et vaccins des 12 mois','Obligatoires : rougeole, oreillons et rubéole, méningocoques B et ACWY.'],
+ ['m16','m16','m18','Examen et vaccin des 16 à 18 mois','Obligatoire : rougeole, oreillons et rubéole, 2e dose.'],
+ ['m23','m23','m24','Examen des 23 à 24 mois','Avec le 3e certificat de santé.']];
+let bebe=null, faits={}, allSteps=false;
+const born=()=>new Date(bebe.ne+'T12:00');
+const when=c=>{const d=born(),n=+c.slice(1);if(c[0]==='j')d.setDate(d.getDate()+n);else{const q=d.getDate();d.setMonth(d.getMonth()+n);if(d.getDate()!==q)d.setDate(0)}return d};
+function steps(){const on=!!bebe;$('stepcard').hidden=$('alert').hidden=!on;if(!on)return;
+  const now=back(0),days=Math.round((now-born())/864e5),day=(d,y)=>d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',...(y&&d.getFullYear()!==now.getFullYear()?{year:'numeric'}:{})});
+  let mo=0;while(when('m'+(mo+1))<=now)mo++;
+  $('age').textContent=`${bebe.prenom} a ${days<14?days+(days>1?' jours':' jour'):mo<2?Math.floor(days/7)+' semaines':mo+' mois'}, née le ${born().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}`;
+  const L=STEPS.map(([id,a,b,t,x])=>{const from=when(a),to=b?when(b):from,left=Math.round((from-now)/864e5),end=Math.round((to-now)/864e5);
+    const date=a[0]==='j'?`Avant le ${day(new Date(to.getTime()+864e5),1)}`:b?`Entre le ${day(from,1)} et le ${day(to,1)}`:`Vers le ${day(from,1)}`;
+    const rel=end<0?(b||end<-14?', à vérifier':''):left<=0?(a[0]==='j'||b?', c’est maintenant':', aujourd’hui'):left<14?`, dans ${left} jour${left>1?'s':''}`:left<60?`, dans ${Math.round(left/7)} semaines`:'';
+    return{id,t,x,date:date+rel,past:end<0,ok:!!faits[id]}});
+  const todo=L.filter(l=>!l.ok),view=allSteps?L:[...todo.filter(l=>l.past),...todo.filter(l=>!l.past).slice(0,2)];
+  $('steps').firstElementChild.innerHTML=view.map(l=>`<li class="${l.ok?'ok':''}"><button type="button" data-e="${l.id}" aria-pressed="${l.ok}" aria-label="${l.ok?'Marquer comme à faire':'Marquer comme fait'} : ${esc(l.t)}">✓</button><div><strong>${esc(l.t)}</strong><b>${l.ok?'Fait':esc(l.date)}</b>${l.x&&!l.ok?`<p>${esc(l.x)}</p>`:''}</div></li>`).join('')||'<li style="display:block">Toutes les étapes jusqu’à 2 ans sont cochées.</li>';
+  $('allsteps').textContent=allSteps?'Voir seulement les prochaines':'Voir tout le calendrier';$('allsteps').setAttribute('aria-expanded',allSteps);
+  $('young').hidden=mo>=3;$('older').hidden=mo<3;$('yellow').textContent=days<=45?`, soit après le ${day(when('j15'))}`:''}
+$('allsteps').onclick=()=>{allSteps=!allSteps;steps()};
+$('steps').onclick=e=>{const id=e.target.closest('[data-e]')?.dataset.e;if(!id)return;const c=carnet,on=!faits[id],t=STEPS.find(x=>x[0]===id)[3];
+  run(c.etape(id,on),t+(on?' : fait':' : à faire'),()=>run(c.etape(id,!on),'Modification annulée'))};
+
 /* résumé */
 function report(n){const L=[],fd=(d,o)=>d.toLocaleDateString('fr-FR',o),ds=Array.from({length:n},(_,i)=>{const d=back(i),l=feeds.filter(f=>key(f.at)===key(d));return{d,i,l,v:soins[key(d)]||{}}});
   const full=ds.filter(d=>d.i&&d.l.length),avg=g=>full.reduce((s,d)=>s+g(d),0)/full.length;
@@ -303,7 +366,7 @@ $('share').onclick=async()=>{const text=$('txt').textContent;
 /* synchronisation */
 let last='',busy=false,again=false;
 function show(d){const j=JSON.stringify(d);if(loaded&&j===last)return head();last=j;
-  feeds=d.prises;gap=d.repere;soins={};for(const s of d.soins)(soins[s.jour]??={})[s.soin]=s;
+  feeds=d.prises;gap=d.repere;bebe=d.bebe||null;faits=Object.fromEntries((d.etapes||[]).map(i=>[i,1]));soins={};for(const s of d.soins)(soins[s.jour]??={})[s.soin]=s;
   if(document.activeElement!==$('gap')){if(![...$('gap').options].some(o=>+o.value===gap))$('gap').add(new Option('Toutes les '+dur(gap),gap));$('gap').value=gap}
   loaded=true;if(!touched&&feeds[0])setMl(feeds[0].ml);draw()}
 async function sync(){if(!carnet)return;if(busy){again=true;return}busy=true;const c=carnet;

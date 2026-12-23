@@ -16,5 +16,6 @@ class Carnet {
   retirer(id) { return this.rpc('bib_retirer', { p_id: id }); }
   soin(jour, soin, s) { return this.rpc('bib_soin', { p_jour: jour, p_soin: soin, p_at: s.at, p_par: s.by }); }
   retirerSoin(jour, soin) { return this.rpc('bib_soin_retirer', { p_jour: jour, p_soin: soin }); }
+  etape(id, fait) { return this.rpc('bib_etape', { p_etape: id, p_fait: fait }); }
   repere(minutes) { return this.rpc('bib_repere', { p_minutes: minutes }); }
 }

@@ -105,3 +105,41 @@ end $$;
 
 revoke all on function public.bib_etat(text, int), public.bib_soin(text, date, text, bigint, text), public.bib_soin_retirer(text, date, text), public.bib_repere(text, int) from public, authenticated;
 grant execute on function public.bib_etat(text, int), public.bib_soin(text, date, text, bigint, text), public.bib_soin_retirer(text, date, text), public.bib_repere(text, int) to anon;
+
+-- Version 3 : étapes de suivi (examens et vaccins) à partir de la date de naissance.
+-- Le prénom et la date se renseignent dans Supabase, jamais dans ce dépôt :
+--   update biberons.carnets set prenom = '…', ne = 'AAAA-MM-JJ' where id = …;
+alter table biberons.carnets add column if not exists prenom text check (length(prenom) <= 40);
+alter table biberons.carnets add column if not exists ne date;
+create table if not exists biberons.etapes(
+  carnet bigint not null references biberons.carnets on delete cascade,
+  etape text not null check (etape ~ '^[a-z0-9]{1,8}$'),
+  primary key (carnet, etape));
+alter table biberons.etapes enable row level security;
+
+create or replace function public.bib_etat(p_code text, p_max int default 300) returns json
+language plpgsql stable security definer set search_path = '' as $$
+declare v bigint := biberons.ouvrir(p_code);
+begin
+  return json_build_object(
+    'repere', (select c.repere from biberons.carnets c where c.id = v),
+    'bebe', (select json_build_object('prenom', coalesce(c.prenom, 'Bébé'), 'ne', c.ne) from biberons.carnets c where c.id = v and c.ne is not null),
+    'etapes', (select coalesce(json_agg(e.etape order by e.etape), '[]') from biberons.etapes e where e.carnet = v),
+    'prises', (select coalesce(json_agg(x order by x.at desc), '[]') from (
+      select p.id, p.at, p.ml, p.par as by, p.note from biberons.prises p
+      where p.carnet = v order by p.at desc limit least(greatest(p_max, 1), 1000)) x),
+    'soins', (select coalesce(json_agg(y), '[]') from (
+      select s.jour, s.soin, s.at, s.par as by from biberons.soins s
+      where s.carnet = v order by s.jour desc limit 80) y));
+end $$;
+
+create or replace function public.bib_etape(p_code text, p_etape text, p_fait boolean)
+returns void language plpgsql security definer set search_path = '' as $$
+declare v bigint := biberons.ouvrir(p_code);
+begin
+  if p_fait then insert into biberons.etapes values (v, p_etape) on conflict do nothing;
+  else delete from biberons.etapes e where e.carnet = v and e.etape = p_etape; end if;
+end $$;
+
+revoke all on function public.bib_etape(text, text, boolean) from public, authenticated;
+grant execute on function public.bib_etape(text, text, boolean) to anon;
