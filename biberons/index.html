@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carnet de biberons</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Biberons">
+<meta name="theme-color" content="#ffd44d" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1f1428" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-512.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd44d,#1f1428);--card:light-dark(#fff,#2d1f39);--ink:light-dark(#33204a,#f3e6da);--soft:light-dark(#6a5480,#bba6c6);--line:light-dark(#e9e0f0,#46344f);--hot:light-dark(#c92f4b,#ff8f8a);--onhot:light-dark(#fff,#2a1020);--milk:light-dark(#fff6de,#ecd9b8);--glass:light-dark(#cfeaf5,#9a90b5);--ring:light-dark(#33204a,#8a6f9c);--teat:light-dark(#f2a65a,#b87a4c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big,.num{font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:600;line-height:1.05;margin:0}
+h2{font-size:22px}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:14px;cursor:pointer;background:none;padding:8px 14px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+input:not([type=radio]){width:100%;min-height:46px;border:2px solid var(--line);border-radius:14px;background:var(--card);padding:8px 12px;font-size:16px;-webkit-appearance:none;appearance:none;text-align:left}
+main{max-width:1000px;margin:auto;padding:20px 16px 48px;display:grid;gap:20px}
+.card{background:var(--card);border-radius:28px;padding:20px}
+.go{background:var(--hot);color:var(--onhot);font-weight:700;font-size:18px;width:100%;min-height:56px;border-radius:18px}
+.go:disabled{opacity:.6}
+[hidden]{display:none!important}
+@media(min-width:800px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;padding-top:36px}header,#msg{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+header h1{font-size:18px;font-weight:500}
+header .big{font-size:clamp(38px,11vw,60px);margin:8px 0 6px}
+#msg{background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 16px;margin:0}
+</style>
+<header>
+<h1>Carnet de biberons</h1>
+<p class="big" id="since">Chargement…</p>
+<p id="last" style="margin:0">&nbsp;</p>
+</header>
+<p id="msg" role="status" hidden></p>
+<form class="card" id="gate" hidden>
+<h2>Ouvrir le carnet</h2>
+<p>Entrez le code du carnet, ou ouvrez le lien d’invitation reçu.</p>
+<label class="l" for="code">Code du carnet</label>
+<input id="code" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+<button class="go" style="margin-top:14px">Ouvrir</button>
+</form>
+
+<style>
+.pour{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;align-items:center}
+#bottle{width:100%;max-height:360px;display:block;touch-action:none;cursor:ns-resize;border-radius:20px}
+#bottle text{font:700 12px Nunito,sans-serif;fill:#33204a}
+.qty{text-align:center}
+.qty .num{font-size:clamp(52px,16vw,76px);font-variant-numeric:tabular-nums}
+.step{display:flex;gap:8px;justify-content:center;margin:10px 0}
+.step button{flex:1;max-width:76px;min-height:56px;font-size:28px;font-weight:700;line-height:1;background:var(--ink);color:var(--card);border-radius:18px}
+.pre{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pre button{border:2px solid var(--line);padding:6px 2px;font-weight:700}
+fieldset{border:0;padding:0;margin:16px 0 0}
+legend,label.l{font-weight:700;padding:0;margin-bottom:6px;display:block}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:6px}
+#modes{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg label{position:relative;display:grid;place-items:center;text-align:center;min-height:46px;border:2px solid var(--line);border-radius:14px;padding:4px;font-weight:700;font-size:15px;line-height:1.2;cursor:pointer}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+.seg label:has(:checked){background:var(--ink);color:var(--card);border-color:var(--ink)}
+.seg label:has(:focus-visible){outline:3px solid var(--hot);outline-offset:2px}
+</style>
+<form class="card" id="add" hidden>
+<h2>Nouveau biberon</h2>
+<div class="pour">
+<svg id="bottle" viewBox="0 0 200 350" role="slider" tabindex="0" aria-label="Quantité de lait" aria-valuemin="5" aria-valuemax="240" aria-orientation="vertical">
+<defs><clipPath id="in"><path d="M62 108H138Q160 120 160 146V312Q160 336 136 336H64Q40 336 40 312V146Q40 120 62 108Z"/></clipPath></defs>
+<path d="M66 78Q66 60 82 52Q90 47 90 34V24Q90 12 100 12T110 24V34Q110 47 118 52Q134 60 134 78Z" fill="var(--teat)"/>
+<g clip-path="url(#in)"><rect x="36" y="100" width="130" height="240" fill="var(--glass)"/><g id="milk"><path d="M-40 0Q-20 -7 0 0T40 0T80 0T120 0T160 0T200 0T240 0V260H-40Z" fill="var(--milk)"/></g><rect x="142" y="100" width="20" height="240" fill="#33204a" opacity=".09"/><rect x="48" y="140" width="7" height="170" rx="3.5" fill="#fff" opacity=".5"/></g>
+<g id="ticks" stroke="#33204a" stroke-width="2"></g>
+<path d="M62 108H138Q160 120 160 146V312Q160 336 136 336H64Q40 336 40 312V146Q40 120 62 108Z" fill="none" stroke="var(--ring)" stroke-width="4"/>
+<rect x="54" y="76" width="92" height="32" rx="9" fill="var(--ring)"/>
+<path d="M70 84V100M85 84V100M100 84V100M115 84V100M130 84V100" stroke="var(--card)" stroke-width="2" opacity=".35"/>
+</svg>
+<div class="qty">
+<div aria-live="polite"><span class="num" id="ml">60</span> <b>ml</b></div>
+<div class="step"><button type="button" id="minus" aria-label="Retirer 5 ml">−</button><button type="button" id="plus" aria-label="Ajouter 5 ml">+</button></div>
+<div class="pre" id="pre"></div>
+</div>
+</div>
+<fieldset><legend>Quand</legend><div class="seg" id="modes"></div></fieldset>
+<div id="otherbox" style="margin-top:8px" hidden><input type="datetime-local" id="when" aria-label="Date et heure du biberon"></div>
+<fieldset><legend>Donné par</legend><div class="seg" id="who"></div></fieldset>
+<div style="margin:16px 0"><label class="l" for="note">Note (facultatif)</label><input id="note" maxlength="140" autocomplete="off" placeholder="Rot difficile, s’est endormi…"></div>
+<button class="go" id="save">Enregistrer</button>
+</form>
+
+<style>
+.side{display:grid;gap:20px}
+.tot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 18px}
+.tot .num{font-size:36px}.tot small,.meta{color:var(--soft);font-size:14px}
+.day{display:grid;grid-template-columns:48px minmax(0,1fr) 112px;gap:8px;align-items:center;font-size:14px;min-height:30px}
+.day i{display:block;height:16px;border-radius:8px;background:var(--ring);min-width:0}
+.day:first-child i{background:var(--hot)}
+.day span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+#log h3{font:600 17px Fredoka,sans-serif;margin:18px 0 4px;display:flex;justify-content:space-between;gap:8px}
+#log h3 span{font:500 14px Nunito,sans-serif;color:var(--soft)}
+.row{display:grid;grid-template-columns:54px 72px minmax(0,1fr) auto;gap:8px;width:100%;text-align:left;align-items:center;border-top:2px solid var(--line);border-radius:0;padding:10px 0;min-height:52px}
+.row b{font-variant-numeric:tabular-nums}.row .meta{overflow-wrap:anywhere}
+.row u{color:var(--soft);font-size:14px}
+</style>
+<div class="side" id="side" hidden>
+<section class="card">
+<h2>Sept derniers jours</h2>
+<div class="tot"><div><div class="num" id="t1">–</div><small id="t1s">aujourd’hui</small></div><div><div class="num" id="t2">–</div><small id="t2s">sur 24 heures</small></div></div>
+<div id="days"></div>
+</section>
+<section class="card">
+<h2>Journal</h2>
+<div id="log"><p class="meta">Les biberons enregistrés apparaîtront ici.</p></div>
+<button type="button" id="more" style="width:100%;border:2px solid var(--line);font-weight:700" hidden>Voir plus ancien</button>
+</section>
+<button type="button" id="invite" style="border:2px solid;font-weight:700">Copier le lien d’invitation</button>
+</div>
+</main>
+
+<style>
+dialog{border:0;border-radius:28px;background:var(--card);color:var(--ink);padding:20px;width:min(440px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(20,8,30,.6)}
+dialog form{display:grid;gap:14px}dialog fieldset{margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two button{border:2px solid var(--line);font-weight:700}
+#toast{position:fixed;left:16px;right:16px;bottom:20px;max-width:440px;margin:auto;background:var(--ink);color:var(--card);border-radius:18px;padding:8px 8px 8px 18px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:60px;box-shadow:0 8px 0 rgba(20,8,30,.2)}
+#toast button{font-weight:700;text-decoration:underline}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><form id="edit">
+<h2 id="dt">Modifier le biberon</h2>
+<div><label class="l" for="eml">Quantité (ml)</label><input id="eml" type="number" inputmode="numeric" min="1" max="500" required></div>
+<div><label class="l" for="ewhen">Date et heure</label><input id="ewhen" type="datetime-local" required></div>
+<fieldset><legend>Donné par</legend><div class="seg" id="ewho"></div></fieldset>
+<div><label class="l" for="enote">Note</label><input id="enote" maxlength="140" autocomplete="off"></div>
+<p id="eerr" role="alert" style="margin:0;color:var(--hot);font-weight:700" hidden></p>
+<button class="go">Enregistrer</button>
+<div class="two"><button type="button" id="del" style="color:var(--hot)">Supprimer</button><button type="button" id="cancel">Annuler</button></div>
+</form></dialog>
+<div id="toast" role="status" hidden><span></span><button type="button">Annuler</button></div>
+
+<script src="config.js"></script>
+<script src="db.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), MIN=6e4, H=36e5, MAX=240;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pad=n=>String(n).padStart(2,'0');
+const key=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const local=t=>key(t)+'T'+hm(t);
+const back=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return d};
+const sum=a=>a.reduce((s,f)=>s+f.ml,0);
+const WHO=['Maman','Papa','Autre'], MODES=[['now','Maintenant'],['15','Il y a 15 min'],['30','Il y a 30 min'],['other','Autre heure']];
+let ml=60, touched=false, feeds=[], carnet=null, busy=false, size=150, draft=null, editing=null, loaded=false, tt;
+
+const radios=(box,name,opts)=>$(box).innerHTML=opts.map(([v,l])=>`<label><input type="radio" name="${name}" id="${name}-${v}" value="${v}">${l}</label>`).join('');
+radios('modes','mode',MODES);radios('who','by',WHO.map(w=>[w,w]));radios('ewho','eby',WHO.map(w=>[w,w]));
+const pick=n=>document.querySelector(`[name=${n}]:checked`)?.value;
+const check=(n,v)=>{const e=$(n+'-'+v);if(e)e.checked=true};
+$('pre').innerHTML=[60,90,120,150].map(v=>`<button type="button" data-v="${v}">${v}</button>`).join('');
+
+/* biberon */
+const yOf=v=>326-v/MAX*196;
+$('ticks').innerHTML=[30,60,90,120,150,180,210,240].map(v=>`<path d="M${v%60?122:112} ${yOf(v)}H138"/>`+(v%60?'':`<text x="106" y="${yOf(v)+4}" text-anchor="end" stroke="none">${v}</text>`)).join('');
+function setMl(v,user=true){ml=Math.max(5,Math.min(MAX,Math.round(v/5)*5));if(user)touched=true;
+  $('ml').textContent=ml;$('milk').setAttribute('transform',`translate(0 ${yOf(ml)})`);
+  $('bottle').setAttribute('aria-valuenow',ml);$('bottle').setAttribute('aria-valuetext',ml+' ml')}
+const drag=e=>{const s=$('bottle'),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(s.getScreenCTM().inverse());setMl((326-p.y)/196*MAX)};
+$('bottle').addEventListener('pointerdown',e=>{e.currentTarget.setPointerCapture(e.pointerId);drag(e)});
+$('bottle').addEventListener('pointermove',e=>{if(e.buttons)drag(e)});
+$('bottle').addEventListener('keydown',e=>{const d={ArrowUp:5,ArrowRight:5,ArrowDown:-5,ArrowLeft:-5,PageUp:30,PageDown:-30}[e.key];if(d){e.preventDefault();setMl(ml+d)}});
+$('minus').onclick=()=>setMl(ml-5);$('plus').onclick=()=>setMl(ml+5);
+$('pre').onclick=e=>{const v=e.target.dataset.v;if(v)setMl(+v)};
+
+/* messages */
+const say=t=>{$('msg').hidden=!t;$('msg').textContent=t||''};
+function toast(t,undo){const b=$('toast');b.hidden=false;b.firstElementChild.textContent=t;b.lastElementChild.hidden=!undo;
+  b.lastElementChild.onclick=()=>{b.hidden=true;undo()};clearTimeout(tt);tt=setTimeout(()=>b.hidden=true,7000)}
+const why=e=>e?.code==='code'?'Ce code de carnet n’est plus valable.':'Pas enregistré. Vérifiez la connexion et réessayez.';
+const run=async(p,ok,undo)=>{try{await p;toast(ok,undo);sync();return true}catch(e){toast(why(e));return false}};
+
+/* affichage */
+function ago(t){const m=Math.max(0,Math.floor((Date.now()-t)/MIN));if(m<1)return'À l’instant';if(m<60)return`Il y a ${m} min`;
+  const h=Math.floor(m/60);return h<48?`Il y a ${h} h ${pad(m%60)}`:`Il y a ${Math.floor(h/24)} jours`}
+const dayName=t=>{const k=key(t);return k===key(Date.now())?'Aujourd’hui':k===key(back(1))?'Hier':new Date(t).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})};
+const nb=n=>n+(n>1?' biberons':' biberon');
+function head(){if(!loaded)return;const now=Date.now(),f=feeds[0];
+  $('since').textContent=f?ago(f.at):'Aucun biberon';
+  const k=f&&key(f.at),when=f&&(k===key(now)?'':k===key(back(1))?'hier ':'le '+new Date(f.at).toLocaleDateString('fr-FR')+' ');
+  $('last').textContent=f?`Dernier biberon ${when}à ${hm(f.at)} : ${f.ml} ml${f.by&&f.by!=='Autre'?', donné par '+f.by:''}`:'Réglez le niveau de lait, puis enregistrez le premier.';
+  const a=feeds.filter(x=>key(x.at)===key(now)),b=feeds.filter(x=>x.at>now-24*H);
+  $('t1').textContent=sum(a)+' ml';$('t1s').textContent='aujourd’hui, '+nb(a.length);
+  $('t2').textContent=sum(b)+' ml';$('t2s').textContent='sur 24 heures, '+nb(b.length);
+  const ds=[0,1,2,3,4,5,6].map(n=>{const d=back(n),l=feeds.filter(x=>key(x.at)===key(d));return{d,n,s:sum(l),c:l.length}}),mx=Math.max(1,...ds.map(d=>d.s));
+  $('days').innerHTML=ds.map(d=>`<div class="day"><span>${d.n?d.d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'}).replace('.',''):'Auj.'}</span><i style="width:${d.s/mx*100}%"></i><span>${d.c?`${d.s} ml en ${d.c}`:'–'}</span></div>`).join('')}
+function list(){const g=new Map();for(const f of feeds){const k=key(f.at);g.has(k)?g.get(k).push(f):g.set(k,[f])}
+  const gs=[...g.values()],full=feeds.length>=size;$('more').hidden=!full;
+  $('log').innerHTML=gs.length?gs.map((l,i)=>`<h3>${esc(dayName(l[0].at))}<span>${full&&i===gs.length-1?'':sum(l)+' ml'}</span></h3>`+l.map(f=>`<button type="button" class="row" data-id="${esc(f.id)}"><b>${hm(f.at)}</b><b>${f.ml} ml</b><span class="meta">${esc([f.by,f.note].filter(Boolean).join(' · '))}</span><u>Modifier</u></button>`).join('')).join(''):'<p class="meta">Les biberons enregistrés apparaîtront ici.</p>'}
+
+/* données partagées */
+const store={get:k=>{try{return localStorage.getItem('biberons-'+k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem('biberons-'+k,v)}catch{}},del:k=>{try{localStorage.removeItem('biberons-'+k)}catch{}}};
+let lastJson='',again=false;
+function show(l){const j=JSON.stringify(l);if(loaded&&j===lastJson)return head();lastJson=j;feeds=l;loaded=true;if(!touched&&l[0])setMl(l[0].ml,false);head();list()}
+async function sync(){if(!carnet)return;if(busy){again=true;return}busy=true;const c=carnet;
+  try{const l=await c.liste(size);if(c===carnet){show(l);say('');store.set('cache',JSON.stringify(l.slice(0,150)))}}
+  catch(e){if(c===carnet){if(e.code==='code'){store.del('code');store.del('cache');history.replaceState(null,'',location.pathname);carnet=null;gate('Ce code ne correspond à aucun carnet.')}
+    else{if(!loaded)$('since').textContent='Hors connexion';say('Pas de connexion au carnet. Ce qui est affiché peut être ancien.')}}}
+  busy=false;if(again){again=false;sync()}}
+function gate(t){$('gate').hidden=false;$('add').hidden=$('side').hidden=true;$('since').textContent='Bonjour';$('last').textContent='';say(t)}
+function enter(code){carnet=new Carnet(code);loaded=false;feeds=[];$('gate').hidden=true;$('add').hidden=$('side').hidden=false;$('since').textContent='Chargement…';say('');
+  store.set('code',code);history.replaceState(null,'','#'+code);
+  try{const l=JSON.parse(store.get('cache'));if(l)show(l)}catch{}
+  sync()}
+const clean=t=>t.trim().split('#').pop();
+$('gate').onsubmit=e=>{e.preventDefault();const c=clean($('code').value);if(c)enter(c)};
+$('invite').onclick=async()=>{const u=location.origin+location.pathname+'#'+carnet.code;
+  try{if(navigator.share)await navigator.share({title:'Carnet de biberons',url:u});else{await navigator.clipboard.writeText(u);toast('Lien copié')}}
+  catch(e){if(e.name!=='AbortError')toast('Copie impossible : partagez l’adresse de cette page.')}};
+$('more').onclick=()=>{size=Math.min(1000,size+150);sync()};
+const body=f=>({at:f.at,ml:f.ml,by:f.by||'',note:f.note||''});
+
+$('modes').onchange=()=>{const o=pick('mode')==='other';$('otherbox').hidden=!o;if(o&&!$('when').value)$('when').value=local(Date.now())};
+$('who').onchange=()=>{store.set('par',pick('by'))};
+$('add').onsubmit=async e=>{e.preventDefault();
+  if(!carnet)return;
+  const m=pick('mode'),at=m==='other'?new Date($('when').value).getTime():Date.now()-(m==='now'?0:+m*MIN);
+  if(!Number.isFinite(at))return toast('Indiquez la date et l’heure.');
+  if(at>Date.now()+MIN)return toast('Cette heure est dans le futur.');
+  draft??=crypto.randomUUID();const c=carnet,id=draft,b=$('save');b.disabled=true;b.textContent='Enregistrement…';
+  const ok=await run(c.poser(id,body({at,ml,by:pick('by'),note:$('note').value.trim()})),`${ml} ml enregistrés à ${hm(at)}`,()=>run(c.retirer(id),'Biberon retiré'));
+  b.disabled=false;b.textContent='Enregistrer';
+  if(ok){draft=null;$('note').value='';$('when').value='';check('mode','now');$('otherbox').hidden=true}};
+
+/* modification */
+function open(f){editing=f;$('eml').value=f.ml;$('ewhen').value=local(f.at);document.querySelectorAll('[name=eby]').forEach(r=>r.checked=r.value===f.by);$('enote').value=f.note||'';$('eerr').hidden=true;$('dlg').showModal()}
+$('log').onclick=e=>{const r=e.target.closest('.row'),f=r&&feeds.find(x=>x.id===r.dataset.id);if(f)open(f)};
+$('cancel').onclick=()=>$('dlg').close();
+$('dlg').onclose=()=>editing=null;
+$('edit').onsubmit=e=>{e.preventDefault();const old=editing,v=$('ewhen').value;
+  const at=v===local(old.at)?old.at:new Date(v).getTime();
+  if(!Number.isFinite(at)||at>Date.now()+MIN){$('eerr').textContent='Cette heure est dans le futur.';$('eerr').hidden=false;return}
+  const n=body({at,ml:Math.round(+$('eml').value),by:pick('eby'),note:$('enote').value.trim()}),c=carnet;
+  $('dlg').close();run(c.poser(old.id,n),'Biberon modifié',()=>run(c.poser(old.id,body(old)),'Modification annulée'))};
+$('del').onclick=()=>{const old=editing,c=carnet;$('dlg').close();run(c.retirer(old.id),'Biberon supprimé',()=>run(c.poser(old.id,body(old)),'Biberon rétabli'))};
+
+/* démarrage */
+$('invite').textContent=navigator.share?'Partager le lien d’invitation':'Copier le lien d’invitation';
+setMl(60,false);check('mode','now');check('by',store.get('par')||'Maman');
+setInterval(()=>{if(!document.hidden){head();sync()}},10000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&carnet){head();if(loaded)list();sync()}});
+addEventListener('online',sync);
+addEventListener('hashchange',()=>{const c=clean(location.hash);if(c&&c!==carnet?.code){store.del('cache');enter(c)}});
+const fromLink=clean(location.hash),known=store.get('code');
+if(fromLink&&fromLink!==known)store.del('cache');
+if(fromLink||known)enter(fromLink||known);else gate('');
+}
+</script>
+</body>
+</html>
