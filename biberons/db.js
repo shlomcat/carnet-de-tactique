@@ -11,7 +11,10 @@ class Carnet {
     const e = await r.json().catch(() => ({}));
     throw Object.assign(new Error(e.message || r.status), { code: e.message === 'code_invalide' ? 'code' : 'reseau' });
   }
-  async liste(max) { return (await this.rpc('bib_liste', { p_max: max })).map(({ par, ...f }) => ({ ...f, by: par })); }
+  etat(max) { return this.rpc('bib_etat', { p_max: max }); }
   poser(id, f) { return this.rpc('bib_poser', { p_id: id, p_at: f.at, p_ml: f.ml, p_par: f.by, p_note: f.note }); }
   retirer(id) { return this.rpc('bib_retirer', { p_id: id }); }
+  soin(jour, soin, s) { return this.rpc('bib_soin', { p_jour: jour, p_soin: soin, p_at: s.at, p_par: s.by }); }
+  retirerSoin(jour, soin) { return this.rpc('bib_soin_retirer', { p_jour: jour, p_soin: soin }); }
+  repere(minutes) { return this.rpc('bib_repere', { p_minutes: minutes }); }
 }

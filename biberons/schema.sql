@@ -54,3 +54,54 @@ end $$;
 revoke all on function biberons.ouvrir(text) from public;
 revoke all on function public.bib_liste(text, int), public.bib_poser(text, uuid, bigint, int, text, text), public.bib_retirer(text, uuid) from public, authenticated;
 grant execute on function public.bib_liste(text, int), public.bib_poser(text, uuid, bigint, int, text, text), public.bib_retirer(text, uuid) to anon;
+
+-- Version 2 : soins du jour (vitamine D, probiotique) et repère du prochain biberon.
+alter table biberons.carnets add column if not exists repere int not null default 180 check (repere between 0 and 720);
+create table if not exists biberons.soins(
+  carnet bigint not null references biberons.carnets on delete cascade,
+  jour date not null,
+  soin text not null check (soin in ('vitd', 'probio')),
+  at bigint not null,
+  par text not null default '' check (length(par) <= 40),
+  primary key (carnet, jour, soin));
+alter table biberons.soins enable row level security;
+
+create or replace function public.bib_etat(p_code text, p_max int default 300) returns json
+language plpgsql stable security definer set search_path = '' as $$
+declare v bigint := biberons.ouvrir(p_code);
+begin
+  return json_build_object(
+    'repere', (select c.repere from biberons.carnets c where c.id = v),
+    'prises', (select coalesce(json_agg(x order by x.at desc), '[]') from (
+      select p.id, p.at, p.ml, p.par as by, p.note from biberons.prises p
+      where p.carnet = v order by p.at desc limit least(greatest(p_max, 1), 1000)) x),
+    'soins', (select coalesce(json_agg(y), '[]') from (
+      select s.jour, s.soin, s.at, s.par as by from biberons.soins s
+      where s.carnet = v order by s.jour desc limit 80) y));
+end $$;
+
+-- Si les deux parents notent le même soin, la première saisie est gardée et la fonction répond false.
+create or replace function public.bib_soin(p_code text, p_jour date, p_soin text, p_at bigint, p_par text)
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare v bigint := biberons.ouvrir(p_code);
+begin
+  insert into biberons.soins values (v, p_jour, p_soin, p_at, coalesce(p_par, '')) on conflict do nothing;
+  return found;
+end $$;
+
+create or replace function public.bib_soin_retirer(p_code text, p_jour date, p_soin text)
+returns void language plpgsql security definer set search_path = '' as $$
+declare v bigint := biberons.ouvrir(p_code);
+begin
+  delete from biberons.soins s where s.carnet = v and s.jour = p_jour and s.soin = p_soin;
+end $$;
+
+create or replace function public.bib_repere(p_code text, p_minutes int)
+returns void language plpgsql security definer set search_path = '' as $$
+declare v bigint := biberons.ouvrir(p_code);
+begin
+  update biberons.carnets c set repere = p_minutes where c.id = v;
+end $$;
+
+revoke all on function public.bib_etat(text, int), public.bib_soin(text, date, text, bigint, text), public.bib_soin_retirer(text, date, text), public.bib_repere(text, int) from public, authenticated;
+grant execute on function public.bib_etat(text, int), public.bib_soin(text, date, text, bigint, text), public.bib_soin_retirer(text, date, text), public.bib_repere(text, int) to anon;
