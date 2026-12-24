@@ -50,21 +50,37 @@ main{max-width:520px;margin:auto;padding:16px 16px 104px}
 
 <div class="tab" id="home" hidden>
 <style>
-#since{font-size:clamp(36px,10.5vw,50px);margin-bottom:4px}
-#last{padding:0;min-height:30px;text-align:left;border-radius:8px}
+#glance{display:grid;gap:14px}
+#since{font-size:clamp(36px,10.5vw,50px)}
+#ilya{font:600 24px/1 Fredoka,sans-serif}
+#since.huge{font-size:clamp(68px,24vw,112px);line-height:1;letter-spacing:-.02em;white-space:nowrap;margin-left:-3px;color:light-dark(#33204a,#ffd44d);font-variant-numeric:tabular-nums}
+#next{font-size:18px;margin-top:4px}
+#three{padding:14px 18px 6px}
+#three h2{margin-bottom:8px}
+#three button{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);gap:8px;align-items:center;width:100%;min-height:58px;padding:6px 0;border-top:2px solid var(--line);border-radius:0;text-align:left}
+#three b{font:600 27px/1.1 Fredoka,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+#three span{text-align:right;font-weight:700;line-height:1.25}#three small{display:block;font-size:14px;font-weight:500;color:var(--soft)}
+#three button:not(:first-of-type) b{font-size:22px}
+#opener{min-height:64px;font-size:20px}
+#backto{justify-self:start;padding-left:0;min-height:44px}
 #care{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#care button{background:var(--ink);color:var(--bg);border-radius:18px;padding:7px 12px;min-height:56px;text-align:left;line-height:1.2;display:grid;grid-template-columns:22px minmax(0,1fr);gap:9px;align-items:center}
+#care button{background:light-dark(#33204a,#2d1f39);color:light-dark(#ffd44d,#f3e6da);border-radius:18px;padding:7px 12px;min-height:56px;text-align:left;line-height:1.2;display:grid;grid-template-columns:22px minmax(0,1fr);gap:9px;align-items:center}
 #care b,#care small{display:block}#care small{font-size:14px}
 #care button::before{content:"";width:22px;height:22px;border:2px solid;border-radius:50%}
 #care .ok{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 #care .ok::before{content:"✓";display:grid;place-items:center;font:700 14px/1 system-ui;background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </style>
+<div id="glance">
 <header>
+<p id="ilya" hidden>Il y a</p>
 <h1 id="since">&nbsp;</h1>
-<button type="button" id="last" aria-label="Modifier le dernier biberon"></button>
 <p id="next"></p>
 </header>
+<section class="card" id="three" hidden><h2>3 derniers biberons</h2><div></div></section>
 <div id="care" role="group" aria-label="Soins du jour"></div>
+<button type="button" class="go" id="opener">Nouveau biberon</button>
+</div>
+<button type="button" class="link" id="backto" hidden>Retour</button>
 
 <style>
 .pour{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:10px;align-items:center}
@@ -97,7 +113,7 @@ main{max-width:520px;margin:auto;padding:16px 16px 104px}
 .seg label:has(:focus-visible){outline:3px solid var(--hot);outline-offset:2px}
 fieldset{border:0;padding:0;margin:0}legend,.l{font-weight:700;padding:0;margin-bottom:6px;display:block}
 </style>
-<form class="card" id="add" aria-label="Nouveau biberon">
+<form class="card" id="add" aria-label="Nouveau biberon" hidden>
 <div class="pour">
 <svg id="bottle" viewBox="30 6 140 338" role="slider" tabindex="0" aria-label="Quantité de lait" aria-valuemin="5" aria-valuemax="240" aria-orientation="vertical">
 <defs><clipPath id="in"><path d="M62 108H138Q160 120 160 146V312Q160 336 136 336H64Q40 336 40 312V146Q40 120 62 108Z"/></clipPath></defs>
@@ -270,8 +286,9 @@ const run=async(p,ok,undo)=>{try{await p;toast(ok,undo);sync();return true}catch
 /* affichage */
 const dayName=t=>{const q=key(t);return q===key(Date.now())?'Aujourd’hui':q===key(back(1))?'Hier':new Date(t).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})};
 function head(){if(!loaded)return;const now=Date.now(),f=feeds[0],m=f&&Math.max(0,Math.floor((now-f.at)/MIN));
-  $('since').textContent=!f?'Aucun biberon':m<1?'À l’instant':'Il y a '+dur(m);
-  $('last').hidden=!f;if(f)$('last').innerHTML=`${esc(f.ml)} ml à ${hm(f.at)}${key(f.at)===key(now)?'':' ('+esc(dayName(f.at).toLowerCase())+')'}${f.by&&f.by!=='Autre'?', par '+esc(f.by):''} · <u>Modifier</u>`;
+  const big=!!f&&m>=1;$('ilya').hidden=!big;$('since').className=big?'huge':'';$('since').textContent=!f?'Aucun biberon':big?dur(m):'À l’instant';
+  const rows=feeds.slice(0,3).map(x=>{const q=Math.max(0,Math.floor((now-x.at)/MIN));return`<button type="button" data-id="${esc(x.id)}" aria-label="Modifier le biberon de ${hm(x.at)}, ${esc(x.ml)} ml"><b>${hm(x.at)}</b><b>${esc(x.ml)} ml</b><span>${esc(x.by&&x.by!=='Autre'?x.by:'')}<small>${q<1?'à l’instant':'il y a '+dur(q)}</small></span></button>`}).join(''),box=$('three').lastElementChild;
+  $('three').hidden=!f;if(box.dataset.h!==rows){box.dataset.h=rows;box.innerHTML=rows}
   $('next').hidden=!f||!gap;if(f&&gap){const n=f.at+gap*MIN,r=Math.round((n-now)/MIN);$('next').innerHTML=`Prochain vers <b>${hm(n)}</b>${r>0?', dans '+dur(r):', repère passé'}`}
   const today=soins[key(now)]||{},html=SOINS.map(([id,n,g])=>{const v=today[id];return`<button type="button" data-s="${id}" class="${v?'ok':''}"><span><b>${n}</b><small>${v?`${hm(v.at)}${v.by&&v.by!=='Autre'?', '+esc(v.by):''}`:'À noter'}</small></span></button>`}).join('');
   if($('care').dataset.h!==html){$('care').dataset.h=html;$('care').innerHTML=html}
@@ -287,7 +304,12 @@ const draw=()=>{feeds.sort((a,b)=>b.at-a.at);head();follow();steps()};
 $('more').onclick=()=>{shown+=4;follow();if(shown>=new Set(feeds.map(f=>key(f.at))).size&&feeds.length>=size&&size<1000){size=Math.min(1000,size+300);sync()}};
 $('gap').innerHTML=[[0,'Aucun repère'],[120],[150],[180],[210],[240]].map(([v,l])=>`<option value="${v}">${l||'Toutes les '+dur(v)}</option>`).join('');
 $('gap').onchange=e=>{const c=carnet,was=gap,n=+e.target.value;gap=n;head();run(c.repere(n),n?'Repère : toutes les '+dur(n):'Repère désactivé').then(ok=>{if(!ok){gap=was;$('gap').value=was;head()}})};
-function tab(t){for(const i of['home','suivi'])$(i).hidden=i!==t;document.querySelectorAll('nav button').forEach(b=>b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0);if(t==='home'){const e=exact;turn(k);exact=e;clock()}}
+function adding(on){$('glance').hidden=on;$('add').hidden=$('backto').hidden=!on;scrollTo(0,0);if(on){const e=exact;turn(k);exact=e;clock()}}
+$('opener').onclick=()=>{exact=null;k=0;adding(true)};
+$('backto').onclick=()=>adding(false);
+function theme(){const h=new Date().getHours(),n=h>=21||h<7;document.documentElement.dataset.theme=n?'dark':'';for(const m of document.querySelectorAll('meta[name=theme-color]'))m.content=n||m.media.includes('dark')?'#1f1428':'#ffd44d'}
+theme();setInterval(theme,60000);
+function tab(t){for(const i of['home','suivi'])$(i).hidden=i!==t;document.querySelectorAll('nav button').forEach(b=>b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0);if(t==='home')adding(false)}
 document.querySelector('nav').onclick=e=>{const t=e.target.dataset.t;if(t)tab(t)};
 
 /* actions */
@@ -301,13 +323,13 @@ $('add').onsubmit=async e=>{e.preventDefault();if(!carnet)return;draft??=crypto.
   b.disabled=true;b.textContent='Enregistrement…';
   const ok=await run(c.poser(id,f),`${f.ml} ml enregistrés à ${hm(f.at)}`,()=>run(c.retirer(id),'Biberon retiré'));
   b.disabled=false;b.textContent='Enregistrer';
-  if(ok){draft=null;$('note').value='';$('note').hidden=true;$('addnote').style.display='block';exact=null;turn(0);scrollTo(0,0)}};
+  if(ok){draft=null;$('note').value='';$('note').hidden=true;$('addnote').style.display='block';exact=null;turn(0);adding(false)}};
 let editing=null;
 function open(f){editing=f;$('eml').value=f.ml;const ds=Array.from({length:14},(_,n)=>back(n));if(!ds.some(d=>key(d)===key(f.at)))ds.push(new Date(f.at));
   $('eday').innerHTML=ds.map((d,n)=>`<option value="${key(d)}">${n===0?'Aujourd’hui':n===1?'Hier':d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}</option>`).join('');
   $('eday').value=key(f.at);$('etime').value=$('ehh').textContent=hm(f.at);document.querySelectorAll('[name=eby]').forEach(r=>r.checked=r.value===f.by);$('enote').value=f.note||'';$('eerr').hidden=true;$('dlg').showModal()}
 $('etime').oninput=e=>$('ehh').textContent=e.target.value||'--:--';
-$('last').onclick=()=>feeds[0]&&open(feeds[0]);
+$('three').onclick=e=>{const q=e.target.closest('[data-id]'),f=q&&feeds.find(x=>x.id===q.dataset.id);if(f)open(f)};
 $('log').onclick=e=>{const r=e.target.closest('.row'),f=r&&feeds.find(x=>x.id===r.dataset.id);if(f)open(f)};
 $('cancel').onclick=()=>$('dlg').close();
 $('edit').onsubmit=e=>{e.preventDefault();const t=new Date($('eday').value+'T'+$('etime').value).getTime();if(!(t<=Date.now()+MIN)){$('eerr').hidden=false;return}
@@ -376,7 +398,7 @@ async function sync(){if(!carnet)return;if(busy){again=true;return}busy=true;con
   busy=false;if(again){again=false;sync()}}
 const nav=document.querySelector('nav');
 function gate(t){$('gate').hidden=false;nav.hidden=$('home').hidden=$('suivi').hidden=true;say(t)}
-function enter(code){carnet=new Carnet(code);loaded=false;feeds=[];$('gate').hidden=true;nav.hidden=false;say('');$('since').textContent='Chargement…';tab('home');
+function enter(code){carnet=new Carnet(code);loaded=false;feeds=[];$('gate').hidden=true;nav.hidden=false;say('');$('ilya').hidden=$('three').hidden=true;$('since').className='';$('since').textContent='Chargement…';tab('home');
   store.set('code',code);history.replaceState(null,'','#'+code);
   try{const d=JSON.parse(store.get('etat'));if(d)show(d)}catch{}
   sync()}
@@ -388,7 +410,7 @@ $('invite').onclick=async()=>{const u=location.origin+location.pathname+'#'+carn
 
 /* démarrage */
 let hid=0;
-document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now();return}if(!carnet)return;if(Date.now()-hid>10*MIN){exact=null;turn(0)}if(loaded)draw();sync()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now();return}if(!carnet)return;if(Date.now()-hid>10*MIN){exact=null;turn(0);if(!$('home').hidden&&!$('note').value)adding(false)}theme();if(loaded)draw();sync()});
 setInterval(()=>{if(!document.hidden&&!grab&&carnet){head();sync()}},10000);
 addEventListener('online',sync);
 addEventListener('hashchange',()=>{const c=clean(location.hash);if(c&&c!==carnet?.code){store.del('etat');enter(c)}});
